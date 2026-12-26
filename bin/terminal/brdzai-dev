@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Local dev, one command: Postgres up, import from morsor if the catalog is empty,
+# start the server in the background, run the CLI (args pass through; it asks
+# you to sign in if you haven't). Stops the server when the CLI exits, unless it was
+# already running.
+#   bin/terminal/brdzai-dev [--import] [query]
+#   --import  re-import from morsor first
+# Env: the server's (BRDZAI_MORSOR_URL is required: sign-in goes through morsor). The import reads
+# morsor's troves with BRDZAI_MORSOR_TOKEN, else the token `brdzai login` saved.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+
+force_import=
+if [[ "${1:-}" == --import ]]; then force_import=1; shift; fi
+
+if [[ -f "$root/.envrc" ]]; then set -a; source "$root/.envrc"; set +a; fi
+port="${BRDZAI_PORT:-8080}"
+export BRDZAI_URL="${BRDZAI_URL:-http://localhost:$port}"
+log="$root/server/build/brdzai-server.log"
+
+healthy() { curl -fsS "$BRDZAI_URL/health" >/dev/null 2>&1; }
+
+if healthy; then
+  [[ -n "$force_import" ]] && { echo "brdzai-dev: server is running; stop it before --import" >&2; exit 1; }
+  echo "brdzai-dev: server already running at $BRDZAI_URL"
+  exec "$root/bin/terminal/brdzai" "$@"
+fi
+
+echo "brdzai-dev: starting Postgres"
+docker compose -f "$root/deploy/compose.yaml" up -d --quiet-pull
+for _ in $(seq 30); do
+  docker compose -f "$root/deploy/compose.yaml" exec -T postgres pg_isready -q -U brdzai && break
+  sleep 1
+done
+
+works() { docker compose -f "$root/deploy/compose.yaml" exec -T postgres psql -U brdzai -d brdzai -Atc "select count(*) from $1" 2>/dev/null; }
+# brdzai_work; work before the server's first start with the prefix migration.
+works="$(works brdzai_work || works work || echo 0)"
+if [[ -n "$force_import" || "$works" == 0 ]]; then
+  token="${BRDZAI_MORSOR_TOKEN:-$(cat "$HOME/.config/brdzai/token" 2>/dev/null || true)}"
+  [[ -n "$token" ]] || { echo "brdzai-dev: sign in first (bin/terminal/brdzai login) so the import can read morsor" >&2; exit 1; }
+  echo "brdzai-dev: importing from $BRDZAI_MORSOR_URL"
+  (cd "$root/server" && ./gradlew -q :importer:installDist)
+  BRDZAI_MORSOR_TOKEN="$token" "$root/server/importer/build/install/brdzai-import/bin/brdzai-import" import
+fi
+
+(cd "$root/server" && ./gradlew -q :app:installDist :cli:installDist)
+server="$root/server/app/build/install/brdzai-server/bin/brdzai-server"
+
+echo "brdzai-dev: starting server (log: $log)"
+mkdir -p "$(dirname "$log")"
+"$server" > "$log" 2>&1 &
+pid=$!
+trap 'kill $pid 2>/dev/null; wait $pid 2>/dev/null' EXIT
+for _ in $(seq 60); do
+  healthy && break
+  kill -0 $pid 2>/dev/null || { echo "brdzai-dev: server exited; see $log" >&2; tail -20 "$log" >&2; exit 1; }
+  sleep 1
+done
+healthy || { echo "brdzai-dev: server not healthy after 60s; see $log" >&2; exit 1; }
+
+"$root/server/cli/build/install/brdzai/bin/brdzai" "$@"

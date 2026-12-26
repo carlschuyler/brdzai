@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Build (incremental) and run the server. Args pass through.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+(cd "$root/server" && ./gradlew -q :app:installDist)
+exec "$root/server/app/build/install/brdzai-server/bin/brdzai-server" "$@"

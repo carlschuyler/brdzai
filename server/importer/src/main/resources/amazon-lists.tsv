@@ -1,0 +1,5 @@
+# morsor Amazon wish-list trove -> kind of its items. Their videos go on the Amazon video wish list.
+# Troves not named here are skipped. Override with --amazon-map FILE (or BRDZAI_AMAZON_MAP).
+# kind 'auto': classify each item as video or book; books aren't imported.
+amazon-Movies on Disc	movie
+amazon-Unsorted	auto

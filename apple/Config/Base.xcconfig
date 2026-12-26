@@ -1,0 +1,6 @@
+// Settings for every build. Your own bundle identifier goes in Local.xcconfig, next to this file
+// (not committed), e.g.:
+//   PRODUCT_BUNDLE_IDENTIFIER = com.yourname.brdzai
+PRODUCT_BUNDLE_IDENTIFIER = com.example.brdzai
+
+#include? "Local.xcconfig"

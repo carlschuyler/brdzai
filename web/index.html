@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <title>brdzai</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <!-- Add to Home Screen: the app's icon (iOS rounds the corners) and its name; it opens full screen, without the browser's bars. -->
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="brdzai">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9f9">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1d1f">
+</head>
+<body>
+  <div class="app">
+    <header class="bar">
+      <span class="bar-side"><button id="new" class="icon" title="New conversation" aria-label="New conversation" disabled></button></span>
+      <h1>brdzai</h1>
+      <span class="bar-side end"><button id="open-settings" class="icon" title="Settings" aria-label="Settings"></button></span>
+    </header>
+    <main id="transcript" class="transcript" aria-live="polite"></main>
+    <form id="input" class="input">
+      <input id="search" type="search" enterkeyhint="search" placeholder="Search" aria-label="Search"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button id="send" class="icon send" type="submit" aria-label="Search" disabled></button>
+    </form>
+  </div>
+
+  <dialog id="settings" class="settings" aria-labelledby="settings-title">
+    <header class="bar">
+      <span class="bar-side"></span>
+      <h2 id="settings-title">Settings</h2>
+      <span class="bar-side end"><button id="close-settings" class="text-button">Done</button></span>
+    </header>
+    <div class="settings-body">
+      <section>
+        <h3>Account</h3>
+        <div class="group">
+          <div id="account"></div>
+          <p id="status" class="status" hidden></p>
+        </div>
+      </section>
+      <section>
+        <h3>Credits</h3>
+        <div class="group credits">
+          <p>Movie and TV data and posters: The Movie Database (TMDB), themoviedb.org. Not endorsed or certified by TMDB.</p>
+          <p>Book data and covers: Open Library, openlibrary.org.</p>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="action-input" class="alert">
+    <form method="dialog">
+      <h2 id="action-input-title"></h2>
+      <input id="action-input-text" type="text" placeholder="Title (Year)" aria-label="Title (Year)"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="alert-buttons">
+        <!-- Add first, so Enter adds; shown second, as on iPhone. -->
+        <button value="add" class="default">Add</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

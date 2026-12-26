@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Clean build of the server and the CLI (every module's build output deleted first).
+#   bin/terminal/clean-build
+# Stop the server first: rebuilding its install directory under it breaks it.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+install="$root/server/app/build/install/brdzai-server"
+if pids="$(pgrep -f "$install/lib/" 2>/dev/null)"; then
+  echo "clean-build: the server is running (pid $(tr '\n' ' ' <<<"$pids")); stop it first" >&2
+  exit 1
+fi
+cd "$root/server"
+./gradlew clean :app:installDist :cli:installDist
+echo "clean-build: done. Run bin/terminal/brdzai-dev (or brdzai-server and brdzai)."

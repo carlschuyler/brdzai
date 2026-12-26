@@ -1,0 +1,8 @@
+# morsor NAS video trove -> label of its holdings, kind of its items, its folder beneath the NAS root.
+# Troves not named here are skipped. Override with --nas-map FILE (or BRDZAI_NAS_MAP).
+nas-movies	movies	movie	video/Movies
+nas-series	series	series	video/Series
+nas-documentaries	documentaries	movie	video/Documentaries
+nas-music-videos	music-videos	video	video/Music-Videos
+nas-courses	courses	video	video/Courses
+nas-other-videos	other-videos	video	video/Other-Videos

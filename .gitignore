@@ -1,0 +1,14 @@
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
+.env
+local.properties
+apple/*.xcodeproj
+.build/
+.envrc
+.kotlin/
+apple/Generated/
+apple/Config/Local.xcconfig
+.swiftpm/

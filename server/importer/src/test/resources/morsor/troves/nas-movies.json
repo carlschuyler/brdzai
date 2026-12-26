@@ -1,0 +1,5 @@
+{"id": "nas-movies", "name": "NAS: Movies", "shortName": "Movies", "items": [
+ {"video": {"title": "$ (Dollars) (1971)", "subtitles": ["eng", "spa"], "files": [{"source": "$ (Dollars) (1971)/Dollars.1971.1080p.WEBRip.x265-RARBG.mp4", "size_bytes": 2020274366, "duration_seconds": 7246.823, "encoding": "hevc", "resolution": {"width": 1920, "height": 1080}}]}},
+ {"video": {"title": "A Hard Days Night (1964)", "subtitles": [], "files": [{"source": "A Hard Days Night (1964)/A_HARD_DAYS_NIGHT.m4v", "size_bytes": 848361068, "duration_seconds": 5260.255, "encoding": "h264", "resolution": {"width": 708, "height": 480}}]}},
+ {"video": {"title": "Amélie (2001)"}}
+]}

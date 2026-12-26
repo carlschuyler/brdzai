@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Build (incremental) and run the CLI. Args pass through, e.g. `bin/terminal/brdzai dune`.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+(cd "$root/server" && ./gradlew -q :cli:installDist)
+exec "$root/server/cli/build/install/brdzai/bin/brdzai" "$@"

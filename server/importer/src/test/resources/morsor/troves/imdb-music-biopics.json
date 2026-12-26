@@ -1,0 +1,5 @@
+{"id": "imdb-music-biopics", "name": "IMDB: Music Biopics", "shortName": "IMDB Music Biopics",
+ "items": [
+  {"movie": {"title": "A Hard Day's Night", "display-title": "A Hard Day's Night (1964)", "imdbId": "tt0058182", "titleType": "Movie", "year": "1964", "created": "2016-01-01"}},
+  {"movie": {"title": "Amélie", "display-title": "Amélie (2001)", "imdbId": "tt0211915", "titleType": "Movie", "year": "2001", "originalTitle": "Le Fabuleux Destin d'Amélie Poulain", "created": "2016-01-01"}}
+ ]}

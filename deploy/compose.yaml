@@ -1,0 +1,14 @@
+# Local development database. Server service is added at the deploy step.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: brdzai
+      POSTGRES_USER: brdzai
+      POSTGRES_PASSWORD: brdzai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

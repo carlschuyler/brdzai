@@ -1,0 +1,9 @@
+**/build/
+**/.gradle/
+**/.kotlin/
+.git/
+.envrc
+.env
+apple/
+**/node_modules/
+web/dist/

@@ -1,0 +1,6 @@
+{"id": "imdb-watchlist", "name": "IMDB: Watchlist", "shortName": "IMDB Watchlist", "columns": ["year", "titleType", "created"],
+ "items": [
+  {"movie": {"title": "The Butcher", "display-title": "The Butcher (1970)", "imdbId": "tt0064106", "titleType": "Movie", "year": "1970", "originalTitle": "Le boucher", "created": "2014-10-01"}},
+  {"movie": {"title": "The Wire", "display-title": "The Wire (2002)", "imdbId": "tt0306414", "titleType": "TV Series", "year": "2002", "created": "2015-01-02"}},
+  {"movie": {"title": "Some Podcast", "display-title": "Some Podcast (2020)", "imdbId": "tt9999999", "titleType": "Podcast Series", "year": "2020", "created": "2015-01-02"}}
+ ]}

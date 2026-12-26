@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: brdzai
+  version: 0.1.0
+  description: Wire contract for the brdzai server. Server `wire` types and the Swift client follow this file.
+security:
+  - bearer: []
+  - cookie: []
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        "200":
+          description: Server is up
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /auth/sign-in:
+    post:
+      security: []
+      description: >-
+        Sign in with the account's username and password. Returns a token for
+        this device; send it as the Bearer token on every other request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignInRequest" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignInResponse" }
+        "400": { description: Username or password missing }
+        "401": { description: Wrong username or password }
+        "503": { description: Sign-in can't be checked right now }
+  /auth/web-sign-in:
+    post:
+      security: []
+      description: >-
+        The web page's sign-in: as /auth/sign-in, but the token comes back only as the
+        brdzai_token cookie (HttpOnly, SameSite=Strict; Secure over https), which then
+        stands in for the Bearer token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignInRequest" }
+      responses:
+        "200":
+          description: Signed in; Set-Cookie carries the token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "400": { description: Username or password missing }
+        "401": { description: Wrong username or password }
+        "503": { description: Sign-in can't be checked right now }
+  /auth/sign-out:
+    post:
+      description: Revokes the token used for this request, and clears the brdzai_token cookie if sent.
+      responses:
+        "204": { description: Signed out }
+  /auth/me:
+    get:
+      description: Who the token belongs to. Any request answers 401 when the token is no good, 503 when it can't be checked.
+      responses:
+        "200":
+          description: The signed-in user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { description: Not signed in, or the token was revoked }
+        "503": { description: The token can't be checked right now }
+  /chat:
+    post:
+      description: >-
+        Send a message; the reply streams back as server-sent events: one `part`
+        per MessagePart, then `done` ({}), or `error` (ErrorBody).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatRequest" }
+      responses:
+        "200":
+          description: Stream of MessagePart
+          content:
+            text/event-stream:
+              schema: { $ref: "#/components/schemas/MessagePart" }
+  /actions/{id}:
+    post:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActionRequest" }
+      responses:
+        "200":
+          description: Action outcome
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /media/{fileId}:
+    get:
+      description: >-
+        File bytes; supports Range and conditional requests. Authorized by the
+        signed exp/sig query (as in MediaPart URLs, for players that can't send
+        headers) or a bearer token.
+      security: []
+      parameters:
+        - { name: fileId, in: path, required: true, schema: { type: string } }
+        - { name: exp, in: query, schema: { type: integer, format: int64 } }
+        - { name: sig, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Whole file }
+        "206": { description: Partial content }
+        "401": { description: Missing, invalid or expired authorization }
+        "404": { description: Unknown file, file no longer on the NAS, or media not configured }
+  /media/{fileId}/download:
+    get:
+      description: As /media/{fileId}, with Content-Disposition attachment (RFC 6266 filename and filename*).
+      security: []
+      parameters:
+        - { name: fileId, in: path, required: true, schema: { type: string } }
+        - { name: exp, in: query, schema: { type: integer, format: int64 } }
+        - { name: sig, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Whole file }
+        "206": { description: Partial content }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    cookie: { type: apiKey, in: cookie, name: brdzai_token }
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties: { status: { type: string } }
+    SignInRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+        device: { type: string, description: "Names the token, e.g. iPhone" }
+    SignInResponse:
+      type: object
+      required: [token, username]
+      properties:
+        token: { type: string }
+        username: { type: string }
+    Me:
+      type: object
+      required: [username]
+      properties: { username: { type: string } }
+    ChatRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        imageSize: { $ref: "#/components/schemas/ImageSize" }
+    ImageSize:
+      type: integer
+      minimum: 16
+      maximum: 2000
+      default: 320
+      description: >-
+        Longest side, in pixels, wanted for cards' thumbUrl. The server picks the
+        nearest size the image's CDN offers (at least this big where it can).
+    ActionRef:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        isDefault: { type: boolean, default: false }
+        url: { type: string, description: "open-url actions only; the client opens it" }
+        input: { type: string, description: "Text the user may edit before the action runs; the client posts the edited text as ActionRequest.input" }
+    ActionRequest:
+      type: object
+      properties:
+        input: { type: string, description: "The action's input, as the user edited it" }
+        imageSize: { $ref: "#/components/schemas/ImageSize" }
+    MessagePart:
+      oneOf:
+        - $ref: "#/components/schemas/TextPart"
+        - $ref: "#/components/schemas/CardPart"
+        - $ref: "#/components/schemas/ChoicesPart"
+        - $ref: "#/components/schemas/MediaPart"
+      discriminator:
+        propertyName: type
+        mapping:
+          text: "#/components/schemas/TextPart"
+          card: "#/components/schemas/CardPart"
+          choices: "#/components/schemas/ChoicesPart"
+          media: "#/components/schemas/MediaPart"
+    TextPart:
+      type: object
+      required: [type, text]
+      properties:
+        type: { type: string, const: text }
+        text: { type: string }
+    CardPart:
+      type: object
+      required: [type, workId, kind, title]
+      properties:
+        type: { type: string, const: card }
+        workId: { type: string }
+        kind: { type: string }
+        title: { type: string }
+        year: { type: integer }
+        subtitle: { type: string }
+        imageUrl: { type: string, description: "Full-size image: an absolute URL on the image's CDN (Amazon, TMDB, Open Library). Load it directly; never send the bearer token." }
+        thumbUrl: { type: string, description: "The same image at the requested imageSize; absolute, load directly" }
+        summary: { type: string, description: "A few sentences about the work (e.g. a plot overview)" }
+        facts: { type: object, additionalProperties: { type: string } }
+        notes: { type: array, items: { type: string } }
+        actions: { type: array, items: { $ref: "#/components/schemas/ActionRef" } }
+    ChoicesPart:
+      type: object
+      required: [type, prompt, options]
+      properties:
+        type: { type: string, const: choices }
+        prompt: { type: string }
+        options: { type: array, items: { $ref: "#/components/schemas/CardPart" } }
+    MediaPart:
+      type: object
+      required: [type, fileId, title, streamUrl, downloadUrl]
+      properties:
+        type: { type: string, const: media }
+        fileId: { type: string }
+        title: { type: string }
+        streamUrl: { type: string }
+        downloadUrl: { type: string }
+        mimeType: { type: string }
+        sizeBytes: { type: integer, format: int64 }
+    ErrorBody:
+      type: object
+      required: [message]
+      properties: { message: { type: string } }
+    ActionResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        parts: { type: array, items: { $ref: "#/components/schemas/MessagePart" } }

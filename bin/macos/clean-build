@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Clean build of the macOS app. Signed if BRDZAI_TEAM_ID is set.
+#   bin/macos/clean-build
+set -euo pipefail
+# shellcheck source=../lib/xcode.sh
+source "$(dirname "$0")/../lib/xcode.sh"
+xcode_build brdzai-macOS "platform=macOS,arch=$(uname -m)" "$apple/build/macos" clean
